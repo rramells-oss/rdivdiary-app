@@ -63,7 +63,7 @@ st.markdown("""
   .kpi-sub { color: #64748B; font-size: 0.78rem; margin-top: 0.2rem; }
 
   .cal-wrap { overflow-x: auto; border-radius: 14px; border: 1px solid rgba(148, 163, 184, 0.22); box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35); }
-  .cal-table { width: 100%; min-width: 640px; border-collapse: collapse; table-layout: fixed; background: #1E293B; }
+  .cal-table { width: 100%; min-width: 640px; border-collapse: collapse; table-layout: fixed; background: #2D3F5F; }
   .cal-table th {
     background: linear-gradient(180deg, #1E293B 0%, #172033 100%); color: #CBD5E1;
     padding: 11px 6px; text-align: center; font-size: 0.78rem; font-weight: 700;
@@ -73,15 +73,15 @@ st.markdown("""
   .cal-table th.wknd { color: #94A3B8; background: linear-gradient(180deg, #192234 0%, #131B2B 100%); }
   .cal-table td {
     vertical-align: top; height: 108px; padding: 7px;
-    border: 1px solid rgba(148, 163, 184, 0.12); font-size: 12px;
+    border: 1px solid rgba(226, 232, 240, 0.18); font-size: 12px;
     transition: background 0.15s ease;
   }
   .cal-table td:hover:not(.cal-empty) { background: rgba(51, 65, 85, 0.38); }
-  .cal-empty { background: #111827; }
-  .cal-wknd { background: #151F30; }
-  .cal-has-pay { background: linear-gradient(160deg, rgba(16, 185, 129, 0.13) 0%, rgba(30, 41, 59, 0.65) 100%); }
-  .cal-has-est { background: linear-gradient(160deg, rgba(6, 182, 212, 0.12) 0%, rgba(30, 41, 59, 0.65) 100%); }
-  .cal-has-ex  { background: linear-gradient(160deg, rgba(245, 158, 11, 0.11) 0%, rgba(30, 41, 59, 0.65) 100%); }
+  .cal-empty { background: #162032; }
+  .cal-wknd { background: #1E2B42; }
+  .cal-has-pay { background: linear-gradient(160deg, rgba(16, 185, 129, 0.13) 0%, rgba(45, 63, 95, 0.55) 100%); }
+  .cal-has-est { background: linear-gradient(160deg, rgba(6, 182, 212, 0.12) 0%, rgba(45, 63, 95, 0.55) 100%); }
+  .cal-has-ex  { background: linear-gradient(160deg, rgba(245, 158, 11, 0.11) 0%, rgba(45, 63, 95, 0.55) 100%); }
   .cal-today { box-shadow: inset 0 0 0 2px #818CF8; }
   .cal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
   .cal-day { font-weight: 700; color: #E2E8F0; font-size: 0.84rem; }
@@ -109,7 +109,7 @@ st.markdown("""
   .stTabs [data-baseweb="tab-list"] { gap: 8px; }
   .stTabs [data-baseweb="tab"] {
     background-color: #111827; border-radius: 8px 8px 0 0;
-    padding: 8px 18px; border: 1px solid rgba(148, 163, 184, 0.12);
+    padding: 8px 18px; border: 1px solid rgba(226, 232, 240, 0.18);
   }
 </style>
 """, unsafe_allow_html=True)
