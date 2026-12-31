@@ -62,25 +62,48 @@ st.markdown("""
   .kpi-value.green { color: #34D399; }
   .kpi-sub { color: #64748B; font-size: 0.78rem; margin-top: 0.2rem; }
 
-  .cal-wrap { overflow-x: auto; border-radius: 12px; border: 1px solid rgba(148, 163, 184, 0.16); }
-  .cal-table { width: 100%; min-width: 640px; border-collapse: collapse; table-layout: fixed; background: #111827; }
+  .cal-wrap { overflow-x: auto; border-radius: 14px; border: 1px solid rgba(148, 163, 184, 0.22); box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35); }
+  .cal-table { width: 100%; min-width: 640px; border-collapse: collapse; table-layout: fixed; background: #0F172A; }
   .cal-table th {
-    background: #1E293B; color: #94A3B8; padding: 10px 6px; text-align: center;
-    font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em;
-    border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+    background: linear-gradient(180deg, #1E293B 0%, #172033 100%); color: #CBD5E1;
+    padding: 11px 6px; text-align: center; font-size: 0.78rem; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.06em;
+    border-bottom: 2px solid rgba(99, 102, 241, 0.35);
   }
-  .cal-table td { vertical-align: top; height: 100px; padding: 6px; border: 1px solid rgba(148, 163, 184, 0.1); font-size: 12px; }
-  .cal-empty { background: #0D1424; }
-  .cal-day { font-weight: 700; color: #CBD5E1; font-size: 0.82rem; margin-bottom: 5px; }
+  .cal-table th.wknd { color: #94A3B8; background: linear-gradient(180deg, #192234 0%, #131B2B 100%); }
+  .cal-table td {
+    vertical-align: top; height: 108px; padding: 7px;
+    border: 1px solid rgba(148, 163, 184, 0.12); font-size: 12px;
+    transition: background 0.15s ease;
+  }
+  .cal-table td:hover:not(.cal-empty) { background: rgba(51, 65, 85, 0.38); }
+  .cal-empty { background: #0A101D; }
+  .cal-wknd { background: rgba(30, 41, 59, 0.28); }
+  .cal-has-pay { background: linear-gradient(160deg, rgba(16, 185, 129, 0.13) 0%, rgba(15, 23, 42, 0.4) 100%); }
+  .cal-has-est { background: linear-gradient(160deg, rgba(6, 182, 212, 0.12) 0%, rgba(15, 23, 42, 0.4) 100%); }
+  .cal-has-ex  { background: linear-gradient(160deg, rgba(245, 158, 11, 0.11) 0%, rgba(15, 23, 42, 0.4) 100%); }
+  .cal-today { box-shadow: inset 0 0 0 2px #818CF8; }
+  .cal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+  .cal-day { font-weight: 700; color: #E2E8F0; font-size: 0.84rem; }
+  .cal-day.today-num { background: #6366F1; color: #FFFFFF; padding: 1px 6px; border-radius: 999px; font-size: 0.78rem; }
+  .cal-total {
+    background: rgba(16, 185, 129, 0.22); color: #6EE7B7; border: 1px solid rgba(16, 185, 129, 0.45);
+    padding: 1px 6px; border-radius: 999px; font-size: 10px; font-weight: 700;
+  }
   .badge-ex {
-    background: rgba(245, 158, 11, 0.14); color: #FCD34D;
+    background: rgba(245, 158, 11, 0.18); color: #FDE68A;
     border-left: 3px solid #F59E0B; padding: 3px 6px; margin-bottom: 4px;
-    border-radius: 4px; font-size: 11px; line-height: 1.3;
+    border-radius: 5px; font-size: 11px; line-height: 1.3;
   }
   .badge-pay {
-    background: rgba(16, 185, 129, 0.15); color: #6EE7B7;
+    background: rgba(16, 185, 129, 0.22); color: #6EE7B7;
     border-left: 3px solid #10B981; padding: 3px 6px; margin-bottom: 4px;
-    border-radius: 4px; font-size: 11px; line-height: 1.3;
+    border-radius: 5px; font-size: 11px; line-height: 1.3;
+  }
+  .badge-est {
+    background: rgba(6, 182, 212, 0.20); color: #67E8F9;
+    border-left: 3px solid #06B6D4; padding: 3px 6px; margin-bottom: 4px;
+    border-radius: 5px; font-size: 11px; line-height: 1.3;
   }
 
   .stTabs [data-baseweb="tab-list"] { gap: 8px; }
@@ -248,23 +271,49 @@ def load_revolut() -> pd.DataFrame:
 def render_month_calendar(year: int, month_num: int, day_events: dict):
     cal = calendar.Calendar(firstweekday=0)
     weeks = cal.monthdayscalendar(year, month_num)
+    now = datetime.now()
     html = """
     <div class="cal-wrap"><table class="cal-table">
-      <tr><th>Mon</th><th>Tue</th><th>Wed</th><th>Thu</th><th>Fri</th><th>Sat</th><th>Sun</th></tr>
+      <tr><th>Mon</th><th>Tue</th><th>Wed</th><th>Thu</th><th>Fri</th><th class="wknd">Sat</th><th class="wknd">Sun</th></tr>
     """
     for week in weeks:
         html += "<tr>"
-        for day in week:
+        for idx, day in enumerate(week):
             if day == 0:
                 html += "<td class='cal-empty'></td>"
             else:
+                evs = day_events.get(day, [])
+                classes = []
+                if idx >= 5:
+                    classes.append("cal-wknd")
+                kinds = {e["kind"] for e in evs}
+                if "Pay" in kinds:
+                    classes.append("cal-has-pay")
+                elif "EstPay" in kinds:
+                    classes.append("cal-has-est")
+                elif "Ex" in kinds:
+                    classes.append("cal-has-ex")
+                is_today = (year == now.year and month_num == now.month and day == now.day)
+                if is_today:
+                    classes.append("cal-today")
+
+                day_total = sum(e["payout"] for e in evs if e["kind"] in ("Pay", "EstPay") and e["payout"] > 0)
+                total_html = f"<span class='cal-total'>+€{day_total:,.2f}</span>" if day_total > 0 else ""
+                day_cls = "cal-day today-num" if is_today else "cal-day"
+
                 badges = ""
-                for ev in day_events.get(day, []):
-                    cls = "badge-pay" if ev["kind"] in ("Pay", "EstPay") else "badge-ex"
-                    tag = "PAY" if ev["kind"] == "Pay" else ("~PAY" if ev["kind"] == "EstPay" else "EX")
+                for ev in evs:
+                    if ev["kind"] == "Pay":
+                        cls, tag = "badge-pay", "PAY"
+                    elif ev["kind"] == "EstPay":
+                        cls, tag = "badge-est", "~PAY"
+                    else:
+                        cls, tag = "badge-ex", "EX"
                     amt_str = f" · €{ev['payout']:.2f}" if ev["payout"] > 0 else ""
                     badges += f"<div class='{cls}'><b>{tag}</b> {ev['asset']}{amt_str}</div>"
-                html += f"<td><div class='cal-day'>{day}</div>{badges}</td>"
+
+                td_cls = " ".join(classes)
+                html += f"<td class='{td_cls}'><div class='cal-head'><span class='{day_cls}'>{day}</span>{total_html}</div>{badges}</td>"
         html += "</tr>"
     html += "</table></div>"
     st.markdown(html, unsafe_allow_html=True)
@@ -434,7 +483,7 @@ with tab_cal:
                 month_day_map.setdefault(ev["day"], []).append(ev)
 
         render_month_calendar(int(chosen_year), chosen_month_num, month_day_map)
-        st.caption("EX (Amber) = Ex-Dividend Day | PAY (Emerald) = Exact Payment Day | ~PAY (Emerald) = Estimated Stock Payday")
+        st.caption("🟠 EX = Ex-Dividend Day · 🟢 PAY = Exact Payment Day (Bonds / Yahoo) · 🔵 ~PAY = Estimated Stock Payday")
 
         sub = cal_df[cal_df["MonthNum"] == chosen_month_num].sort_values(["Day", "Payout_EUR"], ascending=[True, False])
         if not sub.empty:
